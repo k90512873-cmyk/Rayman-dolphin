@@ -36,7 +36,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.dolphinemu.dolphinemu"
+        applicationId = "org.raymanorigins.wii"
         minSdk = 24
         targetSdk = 37
 
