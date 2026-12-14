@@ -35,7 +35,7 @@
     <application
         android:name=".DolphinApplication"
         android:label="RaymanWii"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/rayman_icon"
         android:requestLegacyExternalStorage="true"
         android:preserveLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="false"
