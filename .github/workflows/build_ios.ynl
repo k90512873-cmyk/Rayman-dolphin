@@ -1,0 +1,69 @@
+name: Build RaymanWii iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: |
+          cat << 'EOF' > project.yml
+          name: RaymanWii
+          options:
+            bundleIdPrefix: com.raymanwii
+            deploymentTarget:
+              iOS: "15.0"
+          targets:
+            RaymanWii:
+              type: application
+              platform: iOS
+              sources:
+                - path: ios
+                - path: core
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.raymanwii.raymanorigins
+                  SWIFT_OBJC_BRIDGING_HEADER: ios/BridgingHeader.h
+                  CLANG_CXX_LANGUAGE_STANDARD: c++20
+                  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+                  INFOPLIST_KEY_CFBundleDisplayName: RaymanWii
+                  CODE_SIGNING_ALLOWED: "NO"
+                  CODE_SIGNING_REQUIRED: "NO"
+          EOF
+          xcodegen generate
+
+      - name: Build Unsigned App
+        run: |
+          xcodebuild \
+            -project RaymanWii.xcodeproj \
+            -scheme RaymanWii \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "RaymanWii.app" | head -n 1)
+          cp -r "$APP_PATH" Payload/
+          zip -r RaymanWii.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RaymanWii-iOS-IPA
+          path: RaymanWii.ipa
